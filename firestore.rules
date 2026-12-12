@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // News cards: readable by signed-in users, written only by the Python pipeline (Admin SDK bypasses rules).
+    match /news_segments/{document} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Each user's saved articles are private to them.
+    match /users/{userId}/saved/{document} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
